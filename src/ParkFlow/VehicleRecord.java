@@ -29,9 +29,19 @@ public class VehicleRecord {
     public String getFormattedEntryTime() {
         return EntryTime.format(FORMATTER);
     }
-    
-   
-           
-    
-    
+     public double calculateFee(LocalDateTime exitTime) {
+         long minutes =Duration.between(EntryTime, exitTime).toMinutes();
+         long hours = (minutes + 59) / 60;
+         if (hours <= 0) {
+             hours =1;
+         }
+         double baseRate = VehicleType.equals ("Motorcycle") ? 30.0 : 50.0;
+         double hourlyRate = VehicleType.equals ("Motorcycle") ? 10.0 : 15.0;
+         
+         if (hours <=3) {
+             return baseRate;
+         }
+         return baseRate + ((hours - 3) * hourlyRate);
+     }
+       
 }
