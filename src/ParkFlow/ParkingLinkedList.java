@@ -39,12 +39,42 @@ public class ParkingLinkedList {
         VehicleNode current = head;
         
         while (current != null) {
-            if (current.data.getPlateNumber() .equals(cleanTarget)) {
+           if (current.data.getPlateNumber() .equals(cleanTarget)) {
                 return current.data;
             }
             current = current.next;           
         }
         return null;
     }
+    
+    public VehicleRecord removeByPlate(String targetPlate) {
+        String cleanTarget = targetPlate.trim() .toUpperCase();
+        if (head == null){ 
+            return null;
+        }
+        
+        if (head.data.getPlateNumber().equals(cleanTarget)) {
+            VehicleRecord removed = head.data;
+            head = head.next;
+            count--;
+            return removed;
+        }
+        
+        VehicleNode previous = head;
+        VehicleNode current = head.next;
+        
+        while (current != null) {
+            if (current.data.getPlateNumber() .equals(cleanTarget)) {
+                VehicleRecord removed = current.data;
+                previous.next = current.next;
+                count--;
+                return removed;
+            }
+            previous = current;
+            current = current.next;
+        }
+        return null;
+    }
+    
        
 }
