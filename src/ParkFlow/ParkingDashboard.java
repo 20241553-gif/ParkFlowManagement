@@ -59,8 +59,39 @@ public class ParkingDashboard extends javax.swing.JFrame {
         txtPlate.setText("");
         txtOwner.setText("");
         refreshTable();
-        JOptionPane.showMessageDialog(this, "Vehicle registered successfully.");
+        JOptionPane.showMessageDialog(this, "Vehicle registered successfully."); 
+    }
+    
+    private void btnSearchActionPerformed(java.awt.event.ActionEvent evt){
+        String query = txtSearchPlate.getText() .trim();
+        if (query.isEmpty()) {
+           JOptionPane.showMessageDialog(this, "Enter a plate number to search.");
+            return; 
+        }
         
+        VehicleRecord found = parkinglist.searchByPlate(query);
+        if (found == null){
+        JOptionPane.showMessageDialog(this, 
+                "No parked vehicle found with plate: " + query.toUpperCase(), 
+                "Search Result", JOptionPane.INFORMATION_MESSAGE);
+        } else {
+            tableModel.setRowCount(0);
+            tableModel.addRow(new Object[]{
+                found.getPlateNumber(),
+                found.getOwnerName(),
+                found.getVehicleType(),
+                found.getFormattedEntryTime()
+            });
+            
+            JOptionPane.showMessageDialog(this,
+                "VEHICLE FOUND\n" +
+                "Plate: " + found.getPlateNumber() + "\n" +
+                "Owner: " + found.getOwnerName() + "\n" +
+                "Type: " + found.getVehicleType() + "\n" +
+                "Time In: " + found.getFormattedEntryTime(),
+                "Match Found", JOptionPane.INFORMATION_MESSAGE);
+        }
+    
     }
             
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
