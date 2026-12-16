@@ -23,7 +23,8 @@ public class ParkingLinkedList {
         } 
         VehicleNode newNode = new VehicleNode(record);
         if (head == null){
-        }else{
+            head = newNode;
+        }else{  
             VehicleNode current = head;
             while (current.next != null){
                 current = current.next;                
@@ -81,7 +82,7 @@ public class ParkingLinkedList {
         VehicleNode current = head;
         int index = 0;
         
-        while (current != null){
+        while (current != null && index < count){
             records[index] = current.data;
             current = current.next;
             index++;

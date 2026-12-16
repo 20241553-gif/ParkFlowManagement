@@ -44,104 +44,7 @@ public class ParkingDashboard extends javax.swing.JFrame {
         lblCount.setText("Active Vehicles: " + parkinglist.getCount());
     }
     
-    private void btnParkActionPerformed(java.awt.event.ActionEvent evt) {
-        String plate = txtPlate.getText().trim();
-        String owner = txtOwner.getText().trim();
-        String type = cmbType.getSelectedItem().toString();
-        
-        if (plate.isEmpty() || owner.isEmpty()) {
-            JOptionPane.showMessageDialog(this, 
-                "Please enter both Plate Number and Owner Name.", 
-                "Missing Input", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        
-        txtPlate.setText("");
-        txtOwner.setText("");
-        refreshTable();
-        JOptionPane.showMessageDialog(this, "Vehicle registered successfully."); 
-    }
-    
-    private void btnSearchActionPerformed(java.awt.event.ActionEvent evt){
-        String query = txtSearchPlate.getText() .trim();
-        if (query.isEmpty()) {
-           JOptionPane.showMessageDialog(this, "Enter a plate number to search.");
-            return; 
-        }
-        
-        VehicleRecord found = parkinglist.searchByPlate(query);
-        if (found == null){
-        JOptionPane.showMessageDialog(this, 
-                "No parked vehicle found with plate: " + query.toUpperCase(), 
-                "Search Result", JOptionPane.INFORMATION_MESSAGE);
-        } else {
-            tableModel.setRowCount(0);
-            tableModel.addRow(new Object[]{
-                found.getPlateNumber(),
-                found.getOwnerName(),
-                found.getVehicleType(),
-                found.getFormattedEntryTime()
-            });
             
-            JOptionPane.showMessageDialog(this,
-                "VEHICLE FOUND\n" +
-                "Plate: " + found.getPlateNumber() + "\n" +
-                "Owner: " + found.getOwnerName() + "\n" +
-                "Type: " + found.getVehicleType() + "\n" +
-                "Time In: " + found.getFormattedEntryTime(),
-                "Match Found", JOptionPane.INFORMATION_MESSAGE);
-        }
-    }
-    
-    private void btnExitActionPerformed(java.awt.event.ActionEvent evt) {
-        String plate = txtSearchPlate.getText() .trim();
-        
-        if (plate.isEmpty() && tblVehicles.getSelectedRow() != -1){
-            plate = tableModel.getValueAt(tblVehicles.getSelectedRow(),0).toString();
-        }
-        
-        if (plate.isEmpty()) {
-            JOptionPane.showMessageDialog(this, 
-                "Enter a plate number or select a row in the table to process exit.");
-            return;
-        }
-        
-        VehicleRecord departing = parkinglist.removeByPlate(plate);
-        if (departing == null) {
-            JOptionPane.showMessageDialog(this, 
-                "Plate number not found in active lot.", 
-                "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        
-        LocalDateTime exitTime = LocalDateTime.now();
-        double totalFee = departing.calculateFee(exitTime);
-        String exitFormatted = exitTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-
-        txtSearchPlate.setText("");
-        refreshTable();
-        
-        String receipt = String.format(
-            "=== METROPARK OFFICIAL RECEIPT ===\n" +
-            "Plate Number : %s\n" +
-            "Owner Name   : %s\n" +
-            "Vehicle Type : %s\n" +
-            "Time In      : %s\n" +
-            "Time Out     : %s\n" +
-            "----------------------------------\n" +
-            "TOTAL FEE    : PHP %.2f",
-            departing.getPlateNumber(),
-            departing.getOwnerName(),
-            departing.getVehicleType(),
-            departing.getFormattedEntryTime(),
-            exitFormatted,
-            totalFee
-        );
-        
-        JOptionPane.showMessageDialog(this, receipt, "Exit Processed", JOptionPane.INFORMATION_MESSAGE);
-    
-        
-    }         
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
@@ -180,12 +83,32 @@ public class ParkingDashboard extends javax.swing.JFrame {
         jScrollPane1.setViewportView(tblVehicles);
 
         btnPark.setText("Register Entry");
+        btnPark.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnParkActionPerformed(evt);
+            }
+        });
 
         btnSearch.setText("Search Plate");
+        btnSearch.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSearchActionPerformed(evt);
+            }
+        });
 
         btnExit.setText("Record Exit & Fee");
+        btnExit.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnExitActionPerformed(evt);
+            }
+        });
 
         btnRefresh.setText("Show All");
+        btnRefresh.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRefreshActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -247,6 +170,120 @@ public class ParkingDashboard extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnParkActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnParkActionPerformed
+        String plate = txtPlate.getText().trim();
+        String owner = txtOwner.getText().trim();
+        String type = cmbType.getSelectedItem().toString();
+        
+        if (plate.isEmpty() || owner.isEmpty()) {
+            JOptionPane.showMessageDialog(this, 
+                "Please enter both Plate Number and Owner Name.", 
+                "Missing Input", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        VehicleRecord newRecord = new VehicleRecord(plate, owner, type);
+        boolean added = parkinglist.addVehicle(newRecord);
+
+        if (!added) {
+            JOptionPane.showMessageDialog(this, 
+                "Vehicle with plate [" + plate.toUpperCase() + "] is already parked!", 
+                "Duplicate Plate", JOptionPane.ERROR_MESSAGE);
+            return;
+        }    
+        
+        txtPlate.setText("");
+        txtOwner.setText("");
+        refreshTable();
+        JOptionPane.showMessageDialog(this, "Vehicle registered successfully."); 
+    }//GEN-LAST:event_btnParkActionPerformed
+
+    private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
+        String query = txtSearchPlate.getText() .trim();
+        if (query.isEmpty()) {
+           JOptionPane.showMessageDialog(this, "Enter a plate number to search.");
+            return; 
+        }
+        
+        VehicleRecord found = parkinglist.searchByPlate(query);
+        if (found == null){
+        JOptionPane.showMessageDialog(this, 
+                "No parked vehicle found with plate: " + query.toUpperCase(), 
+                "Search Result", JOptionPane.INFORMATION_MESSAGE);
+        } else {
+            tableModel.setRowCount(0);
+            tableModel.addRow(new Object[]{
+                found.getPlateNumber(),
+                found.getOwnerName(),
+                found.getVehicleType(),
+                found.getFormattedEntryTime()
+            });
+            
+            JOptionPane.showMessageDialog(this,
+                "VEHICLE FOUND\n" +
+                "Plate: " + found.getPlateNumber() + "\n" +
+                "Owner: " + found.getOwnerName() + "\n" +
+                "Type: " + found.getVehicleType() + "\n" +
+                "Time In: " + found.getFormattedEntryTime(),
+                "Match Found", JOptionPane.INFORMATION_MESSAGE);
+        }
+    }//GEN-LAST:event_btnSearchActionPerformed
+
+        
+    private void btnExitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExitActionPerformed
+         String plate = txtSearchPlate.getText() .trim();
+        
+        if (plate.isEmpty() && tblVehicles.getSelectedRow() != -1){
+            plate = tableModel.getValueAt(tblVehicles.getSelectedRow(),0).toString();
+        }
+        
+        if (plate.isEmpty()) {
+            JOptionPane.showMessageDialog(this, 
+                "Enter a plate number or select a row in the table to process exit.");
+            return;
+        }
+        
+        VehicleRecord departing = parkinglist.removeByPlate(plate);
+        if (departing == null) {
+            JOptionPane.showMessageDialog(this, 
+                "Plate number not found in active lot.", 
+                "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        LocalDateTime exitTime = LocalDateTime.now();
+        double totalFee = departing.calculateFee(exitTime);
+        String exitFormatted = exitTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+
+        txtSearchPlate.setText("");
+        refreshTable();
+        
+        String receipt = String.format(
+            "=== METROPARK OFFICIAL RECEIPT ===\n" +
+            "Plate Number : %s\n" +
+            "Owner Name   : %s\n" +
+            "Vehicle Type : %s\n" +
+            "Time In      : %s\n" +
+            "Time Out     : %s\n" +
+            "----------------------------------\n" +
+            "TOTAL FEE    : PHP %.2f",
+            departing.getPlateNumber(),
+            departing.getOwnerName(),
+            departing.getVehicleType(),
+            departing.getFormattedEntryTime(),
+            exitFormatted,
+            totalFee
+        );
+        
+        JOptionPane.showMessageDialog(this, receipt, "Exit Processed", JOptionPane.INFORMATION_MESSAGE);  
+    }//GEN-LAST:event_btnExitActionPerformed
+
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        txtSearchPlate.setText("");
+        refreshTable();
+ 
+    }//GEN-LAST:event_btnRefreshActionPerformed
 
     /**
      * @param args the command line arguments
