@@ -91,9 +91,37 @@ public class ParkingDashboard extends javax.swing.JFrame {
                 "Time In: " + found.getFormattedEntryTime(),
                 "Match Found", JOptionPane.INFORMATION_MESSAGE);
         }
-    
     }
-            
+    
+    private void btnExitActionPerformed(java.awt.event.ActionEvent evt) {
+        String plate = txtSearchPlate.getText() .trim();
+        
+        if (plate.isEmpty() && tblVehicles.getSelectedRow() != -1){
+            plate = tableModel.getValueAt(tblVehicles.getSelectedRow(),0).toString();
+        }
+        
+        if (plate.isEmpty()) {
+            JOptionPane.showMessageDialog(this, 
+                "Enter a plate number or select a row in the table to process exit.");
+            return;
+        }
+        
+        VehicleRecord departing = parkinglist.removeByPlate(plate);
+        if (departing == null) {
+            JOptionPane.showMessageDialog(this, 
+                "Plate number not found in active lot.", 
+                "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        LocalDateTime exitTime = LocalDateTime.now();
+        double totalFee = departing.calculateFee(exitTime);
+        String exitFormatted = exitTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+
+        txtSearchPlate.setText("");
+        refreshTable();
+        
+    }         
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
