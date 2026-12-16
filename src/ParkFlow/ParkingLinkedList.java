@@ -16,5 +16,22 @@ public class ParkingLinkedList {
     public int getCount() {
         return count;
     }
+    
+    public boolean addVehicle(VehicleRecord record) {
+        if (searchByPlate(record.getPlateNumber()) != null) {
+            return false;
+        } 
+        VehicleNode newNode = new VehicleNode(record);
+        if (head == null){
+        }else{
+            VehicleNode current = head;
+            while (current.next != null){
+                current = current.next;                
+            }
+            current.next = newNode;
+        }
+        count++;
+        return true;
+    }
        
 }
