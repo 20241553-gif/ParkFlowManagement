@@ -121,6 +121,26 @@ public class ParkingDashboard extends javax.swing.JFrame {
         txtSearchPlate.setText("");
         refreshTable();
         
+        String receipt = String.format(
+            "=== METROPARK OFFICIAL RECEIPT ===\n" +
+            "Plate Number : %s\n" +
+            "Owner Name   : %s\n" +
+            "Vehicle Type : %s\n" +
+            "Time In      : %s\n" +
+            "Time Out     : %s\n" +
+            "----------------------------------\n" +
+            "TOTAL FEE    : PHP %.2f",
+            departing.getPlateNumber(),
+            departing.getOwnerName(),
+            departing.getVehicleType(),
+            departing.getFormattedEntryTime(),
+            exitFormatted,
+            totalFee
+        );
+        
+        JOptionPane.showMessageDialog(this, receipt, "Exit Processed", JOptionPane.INFORMATION_MESSAGE);
+    
+        
     }         
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
