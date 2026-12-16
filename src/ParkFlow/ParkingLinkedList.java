@@ -76,5 +76,17 @@ public class ParkingLinkedList {
         return null;
     }
     
-       
+    public VehicleRecord[] getAllRecords() {
+        VehicleRecord[] records = new VehicleRecord[count];
+        VehicleNode current = head;
+        int index = 0;
+        
+        while (current != null){
+            records[index] = current.data;
+            current = current.next;
+            index++;
+        }
+        return records;
+    }    
+        
 }
