@@ -29,17 +29,23 @@ public class ParkingDashboard extends javax.swing.JFrame {
     
     private void refreshTable() {
         tableModel.setRowCount(0);
-        VehicleRecord[] allVehicles = parkinglist.getAllRecords();
+        String selectedSort = cmbSort.getSelectedItem() .toString();
         
-        for (int i = 0; i < allVehicles.length; i++) {
-            VehicleRecord v = allVehicles[i];
-            Object[] row = {
+        VehicleRecord[] displayList;
+        if (selectedSort.equals("Default (Oldest First)")) {
+            displayList = parkinglist.getAllRecords();
+        } else {
+            displayList = parkinglist.getSortedRecords(selectedSort);
+        }
+        
+        for (int i = 0; i < displayList.length; i++) {
+            VehicleRecord v = displayList[i];
+            tableModel.addRow(new Object[]{
                 v.getPlateNumber(),
                 v.getOwnerName(),
                 v.getVehicleType(),
                 v.getFormattedEntryTime()           
-            };
-            tableModel.addRow(row);    
+            });    
         }
         lblCount.setText("Active Vehicles: " + parkinglist.getCount());
     }
@@ -146,8 +152,8 @@ public class ParkingDashboard extends javax.swing.JFrame {
                             .addComponent(btnSearch, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(btnRefresh, javax.swing.GroupLayout.PREFERRED_SIZE, 113, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(18, 18, 18)
-                        .addComponent(cmbSort, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(66, 66, 66))
+                        .addComponent(cmbSort, javax.swing.GroupLayout.PREFERRED_SIZE, 144, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGap(19, 19, 19))
             .addGroup(layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
@@ -175,13 +181,14 @@ public class ParkingDashboard extends javax.swing.JFrame {
                     .addComponent(btnPark))
                 .addGap(37, 37, 37)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(btnSearch)
+                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(btnSearch)
+                        .addComponent(cmbSort, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addComponent(txtSearchPlate, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnExit)
-                    .addComponent(btnRefresh)
-                    .addComponent(cmbSort, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(btnRefresh))
                 .addGap(39, 39, 39)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 233, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
