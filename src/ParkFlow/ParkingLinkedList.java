@@ -33,5 +33,18 @@ public class ParkingLinkedList {
         count++;
         return true;
     }
+    
+    public VehicleRecord searchByPlate(String targetPlate) {
+        String cleanTarget = targetPlate.trim() .toUpperCase();
+        VehicleNode current = head;
+        
+        while (current != null) {
+            if (current.data.getPlateNumber() .equals(cleanTarget)) {
+                return current.data;
+            }
+            current = current.next;           
+        }
+        return null;
+    }
        
 }
