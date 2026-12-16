@@ -56,6 +56,11 @@ public class ParkingDashboard extends javax.swing.JFrame {
             return;
         }
         
+        txtPlate.setText("");
+        txtOwner.setText("");
+        refreshTable();
+        JOptionPane.showMessageDialog(this, "Vehicle registered successfully.");
+        
     }
             
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
