@@ -64,7 +64,7 @@ public class LoginFrame extends javax.swing.JFrame {
        String user = txtUsername.getText() .trim();
        String pass = new String(txtPassword.getPassword());
        
-       if (user.equals("admin") && pass.equals("1234")) {
+       if (user.equals("Admin") && pass.equals("12345678")) {
            ParkingDashboard dashboard = new ParkingDashboard();
            dashboard.setLocationRelativeTo(null);
            dashboard.setVisible(true);
