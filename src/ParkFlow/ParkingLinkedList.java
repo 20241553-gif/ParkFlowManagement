@@ -87,7 +87,40 @@ public class ParkingLinkedList {
             current = current.next;
             index++;
         }
-        return records;
-    }    
+        return records; }    
+    
+    public VehicleRecord[] getSortedRecords(String sortBy){
+        VehicleRecord[] records = getAllRecords();
+        int n = records.length;
         
+        for (int i = 0; i < n - 1; i++) {
+            int minIndex = i;
+            for (int j = i + 1; j < n; j++){
+                boolean shouldSwap = false;
+                
+                if (sortBy.equals("Plate Number (A-Z)")){
+                    if (records[j].getPlateNumber().compareTo(records[minIndex].getPlateNumber()) < 0) {
+                        shouldSwap = true;
+                }
+            } else if (sortBy.equals("Owner Name (A-Z)")){
+                if (records[j].getOwnerName().compareToIgnoreCase(records[minIndex].getOwnerName()) < 0) {
+                        shouldSwap = true;
+            }
+        }else if (sortBy.equals("Newest First")) {
+                    if (records[j].getEntryTime().isAfter(records[minIndex].getEntryTime())) {
+                        shouldSwap = true;
+                }
+            }
+            
+                if (shouldSwap) {
+                    minIndex = j;   
+                }
+                
+                VehicleRecord temp = records[minIndex];
+            records[minIndex] = records[i];
+            records[i] = temp;
+        }
+    } 
+        return records;
+    }
 }
