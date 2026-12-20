@@ -98,11 +98,11 @@ public class ParkingLinkedList {
             for (int j = i + 1; j < n; j++){
                 boolean shouldSwap = false;
                 
-                if (sortBy.equals("Plate Number (A-Z)")){
+                if (sortBy.equals("Plate Number")){
                     if (records[j].getPlateNumber().compareTo(records[minIndex].getPlateNumber()) < 0) {
                         shouldSwap = true;
                 }
-            } else if (sortBy.equals("Owner Name (A-Z)")){
+            } else if (sortBy.equals("Owner Name")){
                 if (records[j].getOwnerName().compareToIgnoreCase(records[minIndex].getOwnerName()) < 0) {
                         shouldSwap = true;
             }
